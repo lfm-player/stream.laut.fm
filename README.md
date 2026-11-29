@@ -31,7 +31,7 @@ Mit diesem Player kann jeder beliebige laut.fm-Sender direkt im Browser abgespie
 
 ### 🔄 Audio-Watchdog und automatische Wiederverbindung
 
-- **Audio-Watchdog:** Überwacht den Fortschritt der Audiowiedergabe.
+- **Audio-Watchdog:** Überwacht den Fortschritt der Audiowiedergabe. Alle 3 Sekunden.
 - **Fehlererkennung:** Erkennt, wenn der Audiostream nicht mehr ordnungsgemäß voranschreitet.
 - **Automatischer Reconnect:** Versucht bei Wiedergabeproblemen selbstständig, die Verbindung wiederherzustellen.
 - **Gestaffelte Wiederverbindung:** Die erneuten Verbindungsversuche erfolgen nach 2, 4 und 6 Sekunden.
