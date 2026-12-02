@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b1120">
   <meta name="description" content="Universeller Webplayer für laut.fm-Stationen.">
-  <title>Webplayer</title>
+  <title>Universal laut.fm Webplayer V6</title>
   <style>
     :root {
       color-scheme: dark;
@@ -33,7 +33,42 @@
         radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 58%),
         linear-gradient(180deg, color-mix(in srgb, var(--widget-bg) 72%, #0f172a) 0%, var(--bg) 100%);
     }
-    .app { width: min(100%, 440px); }
+    .app {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+      align-items: start;
+      gap: 24px;
+      width: min(100%, 1040px);
+    }
+    .settings-column { display: grid; gap: 18px; min-width: 0; }
+    .preview-column { min-width: 0; position: sticky; top: 24px; }
+    .preview-heading {
+      margin: 0 0 10px 4px;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+    .preview-column .player { width: 100%; }
+    .app.player-active {
+      grid-template-columns: minmax(0, 440px);
+      justify-content: center;
+      max-width: 440px;
+    }
+    .app.player-active .preview-heading { display: none; }
+    .return-settings {
+      display: block;
+      margin: 14px auto 0;
+      padding: 7px 12px;
+      border: 0;
+      color: var(--accent-light);
+      background: transparent;
+      font: inherit;
+      font-size: .82rem;
+      cursor: pointer;
+    }
+    .return-settings:hover { text-decoration: underline; }
     .player {
       padding: 28px;
       text-align: center;
@@ -108,7 +143,21 @@
       border-radius: 17px; box-shadow: 0 12px 30px rgba(0,0,0,.35);
       color: var(--muted); font-size: .85rem;
     }
-    .cover img { width: 100%; height: 100%; object-fit: cover; }
+    .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .cover.square img { height: 100%; object-fit: cover; }
+    .cover.format-auto {
+      width: min(210px, 100%);
+      height: auto;
+      min-height: 0;
+      aspect-ratio: auto;
+    }
+    .cover.format-auto img {
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: 210px;
+      object-fit: contain;
+    }
     .song { min-height: 58px; margin: 0 0 22px; color: var(--muted); font-size: .92rem; line-height: 1.45; overflow-wrap: anywhere; }
     .song strong { display: block; margin-bottom: 4px; color: white; font-size: 1.12rem; }
     .play-button { width: 100%; padding: 15px 20px; border-radius: 999px; font-size: 1rem; }
@@ -162,60 +211,6 @@
     .entry-button { margin-top: 16px; }
     .station-form input { width: 100%; display: block; }
     .station-form label { margin-top: 2px; }
-    .image-options {
-      margin: 14px 0 16px;
-      padding: 11px 12px 9px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-    }
-    .image-options legend {
-      padding: 0 5px;
-      color: var(--muted);
-      font-size: .76rem;
-      font-weight: 700;
-    }
-    .image-options label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 7px 0;
-      color: var(--text);
-      font-size: .78rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .station-form .image-options input[type="radio"] {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      margin: 0;
-      flex: 0 0 auto;
-      accent-color: var(--accent);
-    }
-    .website-options {
-      margin: -5px 0 16px;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-    }
-    .website-options label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0;
-      color: var(--text);
-      font-size: .78rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .website-options input[type="checkbox"] {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      margin: 0;
-      flex: 0 0 auto;
-      accent-color: var(--accent);
-    }
     .status { margin-top: 0; }
     .change-station {
       margin-top: 16px; padding: 7px 10px; border: 0; background: transparent;
@@ -223,11 +218,70 @@
     }
     .change-station:hover { text-decoration: underline; }
 
+    .settings-group {
+      margin: 0 0 14px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      text-align: left;
+      background: rgba(255,255,255,.018);
+    }
+    .settings-group legend {
+      padding: 0 7px;
+      color: var(--text);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .15px;
+    }
+    .settings-hint {
+      margin: 0 0 9px;
+      color: var(--muted);
+      font-size: .7rem;
+      line-height: 1.4;
+    }
+    .cover-format-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .cover-format-options label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: var(--text);
+      font-size: .78rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .cover-format-options input {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      flex: 0 0 auto;
+      accent-color: var(--accent);
+    }
+    .generator {
+      padding: 14px 12px 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.018);
+    }
+    .generator h2 { font-size: .9rem; }
+    .generator-note { font-size: .68rem; }
+
     audio { display: none; }
+    @media (max-width: 860px) {
+      .app { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+      .preview-column { position: static; }
+    }
     @media (max-width: 480px) {
-      body { min-height: 100dvh; align-items: flex-start; padding-top: 10px; padding-bottom: 10px; }
+      body { min-height: 100dvh; align-items: flex-start; padding: 10px; }
       .player { padding: 24px; border-radius: 20px 20px 35px 35px; }
       .cover { width: 170px; }
+      .cover.format-auto { width: min(170px, 100%); }
+      .cover.format-auto img { max-height: 170px; }
       .brand { font-size: 1.8rem; }
       .input-row { flex-direction: column; }
       .load-button { min-height: 46px; }
@@ -239,6 +293,7 @@
 </head>
 <body>
   <main class="app">
+    <div class="settings-column">
     <section class="player" id="entry-screen" aria-label="Sender auswählen">
       <h1 class="brand">laut.fm PLAYER</h1>
       <p class="subtitle">Deinen Sender starten</p>
@@ -247,18 +302,30 @@
         <input id="station-input" name="station" type="text"
                placeholder="z. B. eins" maxlength="80"
                pattern="[A-Za-z0-9_-]+" autocomplete="off" spellcheck="false">
-        <fieldset class="image-options">
+        <fieldset class="settings-group">
           <legend>Cover-Anzeige</legend>
-          <label><input type="radio" name="image-mode" value="logo"> Nur Senderlogo</label>
-          <label><input type="radio" name="image-mode" value="artist" checked> Künstlerbilder und Senderlogo</label>
+          <p class="settings-hint">Welche Bilder sollen im Player erscheinen?</p>
+          <div class="cover-format-options">
+            <label><input type="radio" name="image-mode" value="logo"> Nur Senderlogo</label>
+            <label><input type="radio" name="image-mode" value="artist" checked> Künstlerbilder und Senderlogo</label>
+          </div>
         </fieldset>
-        <fieldset class="website-options">
-          <label><input id="show-website" type="checkbox"> Externe Sender-Website unter dem Player anzeigen</label>
+        <fieldset class="settings-group">
+          <legend>Künstlerbild – Darstellung</legend>
+          <p class="settings-hint">Quadratische Logo & Künstlerbilder <br>oder rechteckige Künstlerbilder im Originalformat.</p>
+          <div class="cover-format-options">
+            <label><input type="radio" name="cover-format" value="square" checked> Quadratisch (1:1) – Standard</label>
+            <label><input type="radio" name="cover-format" value="auto"> Automatisch (Originalformat laut.fm)</label>
+          </div>
         </fieldset>
-        <fieldset class="website-options">
-          <label><input id="show-lautfm-page" type="checkbox"> laut.fm-Senderseite unter dem Player anzeigen</label>
+        <fieldset class="settings-group">
+          <legend>Sender-Links</legend>
+          <div class="cover-format-options">
+            <label><input id="show-website" type="checkbox"> Externe Sender-Website unter dem Player anzeigen</label>
+            <label><input id="show-lautfm-page" type="checkbox"> laut.fm-Senderseite unter dem Player anzeigen</label>
+          </div>
         </fieldset>
-        <button class="play-button entry-button" type="submit">Sender öffnen</button>
+        <button class="play-button entry-button" type="submit">Player erstellen</button>
       </form>
       <p class="message" id="entry-message" role="status" aria-live="polite">Beispiel: eins</p>
     </section>
@@ -293,13 +360,16 @@
         <p class="generator-note">Die Farben werden direkt auf diesen eigenständigen Player angewendet.</p>
         <p class="generator-note">Stream, Senderinformationen und Cover werden von laut.fm bereitgestellt.</p>
       </section>
+    </div>
 
-    <section class="player" id="player-screen" aria-label="laut.fm Webplayer" hidden>
+    <div class="preview-column">
+      <p class="preview-heading">Live-Vorschau</p>
+    <section class="player" id="player-screen" aria-label="laut.fm Webplayer">
       <h1 class="brand" id="station-title">laut.fm PLAYER</h1>
-      <div class="status live" id="status">LIVE ON AIR</div>
-      <div class="cover" id="cover">Lade Cover …</div>
-      <div class="song" id="song">Lade aktuellen Titel …</div>
-      <button class="play-button" id="play-button" type="button" disabled>▶ Sender starten</button>
+      <div class="status" id="status">SENDER AUSWÄHLEN</div>
+      <div class="cover" id="cover">Wähle links einen Sender …</div>
+      <div class="song" id="song">Hier erscheinen Künstler und Titel.</div>
+      <button class="play-button" id="play-button" type="button" disabled>▶ Sender auswählen</button>
       <div class="volume-control" aria-label="Lautstärkeregelung">
         <button class="volume-icon volume-mute" id="volume-mute" type="button" aria-label="Stummschalten" title="Stummschalten">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.7l3.2-2.5v9L5.2 10H2.5z"/><path d="M11 6a3 3 0 0 1 0 4"/></svg>
@@ -322,6 +392,8 @@
       </a>
       <audio id="audio" preload="none" playsinline></audio>
     </section>
+    <button class="return-settings" id="return-settings" type="button" hidden>← Einstellungen</button>
+    </div>
   </main>
   <script>
     "use strict";
@@ -490,6 +562,24 @@
     const volumeMuteButton = document.getElementById("volume-mute");
     const volumeMaxButton = document.getElementById("volume-max");
     const colorSettings = document.getElementById("color-settings");
+    const appLayout = document.querySelector(".app");
+    const settingsColumn = document.querySelector(".settings-column");
+    const returnSettingsButton = document.getElementById("return-settings");
+
+    function showPlayerView() {
+      settingsColumn.hidden = true;
+      appLayout.classList.add("player-active");
+      // Bei einem neu erstellten Player gibt es keine Rückkehr zur Generatorseite.
+      returnSettingsButton.hidden = true;
+    }
+
+    function showSettingsView() {
+      settingsColumn.hidden = false;
+      appLayout.classList.remove("player-active");
+      returnSettingsButton.hidden = true;
+    }
+
+    returnSettingsButton.addEventListener("click", showSettingsView);
 
     // Desktop: 75 %; Smartphones: 100 %. Bleibt bei Senderwechsel und Reconnect erhalten.
     const isSmartphone = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
@@ -622,6 +712,39 @@
         updateMediaMetadata(preferredFallbackArtwork());
       });
     });
+    // Bildformat: quadratisch bleibt Standard; nur Abweichungen werden geteilt.
+    let coverFormat = params.get("cover") === "auto" ? "auto" : "square";
+    function applyCoverPresentation() {
+      coverElement.classList.remove("square", "format-auto");
+      coverElement.classList.add(coverFormat === "auto" ? "format-auto" : "square");
+      // Abgerundete Ecken sind fest Bestandteil des Designs.
+    }
+
+    function updateCoverPresentationParameter() {
+      const url = new URL(window.location.href);
+      if (coverFormat === "square") {
+        url.searchParams.delete("cover");
+        params.delete("cover");
+      } else {
+        url.searchParams.set("cover", coverFormat);
+        params.set("cover", coverFormat);
+      }
+      url.searchParams.delete("round");
+      params.delete("round");
+      window.history.replaceState({}, "", url.toString());
+      applyCoverPresentation();
+    }
+
+    document.querySelectorAll('input[name="cover-format"]').forEach(input => {
+      input.checked = input.value === coverFormat;
+      input.addEventListener("change", () => {
+        if (!input.checked) return;
+        coverFormat = input.value;
+        updateCoverPresentationParameter();
+      });
+    });
+    applyCoverPresentation();
+
     let currentLive = false;
     let songTimer = null;
     let stationTimer = null;
@@ -777,14 +900,14 @@
       
 
       songElement.replaceChildren();
-      if (currentArtist) {
-        const strong = document.createElement("strong");
-        strong.textContent = currentArtist;
-        songElement.appendChild(strong);
-      }
-      const titleNode = document.createElement("span");
+      const titleNode = document.createElement("strong");
       titleNode.textContent = currentSong || "Kein aktueller Titel verfügbar.";
       songElement.appendChild(titleNode);
+      if (currentArtist) {
+        const artistNode = document.createElement("span");
+        artistNode.textContent = currentArtist;
+        songElement.appendChild(artistNode);
+      }
 
       if (changed) {
         const requestId = ++coverRequestId;
@@ -1000,7 +1123,7 @@
       updatePlayButton();
     }
 
-    async function openStation(rawName, autoStart = false) {
+    async function openStation(rawName, autoStart = false, updateAddress = true) {
       const station = normalizeStation(rawName);
       if (!validStation(station)) {
         entryMessage.textContent = "Bitte einen gültigen laut.fm-Stationsnamen eingeben.";
@@ -1040,9 +1163,7 @@
       stationTitle.textContent = prettyStationName(station);
       document.title = prettyStationName(station) + " | Webplayer";
       stationInput.value = station;
-      entryScreen.hidden = true;
       playerScreen.hidden = false;
-      if (colorSettings) colorSettings.hidden = true;
       playButton.disabled = true;
       playButton.textContent = "▶ Sender wird geladen …";
       setStatus("SENDER WIRD GELADEN");
@@ -1051,9 +1172,11 @@
       messageElement.textContent = "";
       updatePlayButton();
 
-      const url = new URL(window.location.href);
-      url.searchParams.set("station", station);
-      window.history.replaceState({}, "", url.toString());
+      if (updateAddress) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("station", station);
+        window.history.replaceState({}, "", url.toString());
+      }
 
       await loadStationInfo();
       if (station !== currentStation) return;
@@ -1066,9 +1189,74 @@
       stationTimer = setInterval(loadStationInfo, 300000);
     }
 
+    // Die Live-Vorschau aktualisiert sich automatisch, sobald ein gültiger
+    // Sendername vollständig eingegeben wurde. Es wird dabei kein Audio gestartet.
+    let stationPreviewTimer = null;
+    stationInput.addEventListener("input", () => {
+      if (stationPreviewTimer !== null) clearTimeout(stationPreviewTimer);
+      const station = normalizeStation(stationInput.value);
+      if (!validStation(station)) return;
+
+      stationPreviewTimer = setTimeout(() => {
+        stationPreviewTimer = null;
+        if (station !== currentStation) openStation(station, false, false);
+      }, 650);
+    });
+
     form.addEventListener("submit", event => {
       event.preventDefault();
-      openStation(stationInput.value);
+      if (stationPreviewTimer !== null) clearTimeout(stationPreviewTimer);
+      stationPreviewTimer = null;
+
+      const selectedStation = normalizeStation(stationInput.value);
+      if (!validStation(selectedStation)) {
+        entryMessage.textContent = "Bitte einen gültigen laut.fm-Stationsnamen eingeben.";
+        stationInput.focus();
+        return;
+      }
+
+      // Saubere Player-URL erzeugen: Standardoptionen benötigen keine Parameter.
+      // So bleibt der Standardlink kurz, z. B. ?station=shout_fm.
+      const playerUrl = new URL(window.location.href);
+      playerUrl.search = "";
+      playerUrl.hash = "";
+      playerUrl.searchParams.set("station", selectedStation);
+
+      const selectedImageMode = document.querySelector('input[name="image-mode"]:checked')?.value || "artist";
+      if (selectedImageMode === "logo") playerUrl.searchParams.set("images", "logo");
+      else playerUrl.searchParams.delete("images");
+
+      const selectedCoverFormat = document.querySelector('input[name="cover-format"]:checked')?.value || "square";
+      if (selectedCoverFormat === "auto") playerUrl.searchParams.set("cover", "auto");
+      else playerUrl.searchParams.delete("cover");
+
+      if (showWebsiteInput.checked) playerUrl.searchParams.set("website", "1");
+      else playerUrl.searchParams.delete("website");
+
+      if (showLautfmPageInput.checked) playerUrl.searchParams.set("lautfm_page", "1");
+      else playerUrl.searchParams.delete("lautfm_page");
+
+      const colorSettings = [
+        ["accent", document.getElementById("accent-hex").value, "#4d7cfe"],
+        ["bg", document.getElementById("bg-hex").value, "#121a2f"],
+        ["text", document.getElementById("text-hex").value, "#f5f7fb"]
+      ];
+      for (const [key, value, defaultValue] of colorSettings) {
+        if (isHexColor(value) && value.toLowerCase() !== defaultValue) {
+          playerUrl.searchParams.set(key, value.slice(1));
+        } else {
+          playerUrl.searchParams.delete(key);
+        }
+      }
+
+      if (document.getElementById("transparent-bg").checked) {
+        playerUrl.searchParams.set("transparent", "1");
+      } else {
+        playerUrl.searchParams.delete("transparent");
+      }
+
+      // Fertigen Player direkt aus dem Klick heraus in einem neuen Tab öffnen.
+      window.open(playerUrl.toString(), "_blank");
     });
 
     playButton.addEventListener("click", () => {
@@ -1104,8 +1292,11 @@
     const initialStation = params.get("station");
     if (initialStation) {
       stationInput.value = initialStation;
-      if (colorSettings) colorSettings.hidden = true;
-      openStation(initialStation, true);
+      // Ein Link mit ?station=... öffnet direkt den eigenständigen Player.
+      showPlayerView();
+      openStation(initialStation, true, false).then(() => {
+        if (streamUrl) showPlayerView();
+      });
     } else {
       stationInput.value = "";
     }
