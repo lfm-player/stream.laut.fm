@@ -303,6 +303,13 @@
                placeholder="z. B. eins" maxlength="80"
                pattern="[A-Za-z0-9_-]+" autocomplete="off" spellcheck="false">
         <fieldset class="settings-group">
+          <legend id="language-legend">Sprache / Language</legend>
+          <div class="cover-format-options">
+            <label><input type="radio" name="language" value="de" checked> Deutsch</label>
+            <label><input type="radio" name="language" value="en"> English</label>
+          </div>
+        </fieldset>
+        <fieldset class="settings-group">
           <legend>Cover-Anzeige</legend>
           <p class="settings-hint">Welche Bilder sollen im Player erscheinen?</p>
           <div class="cover-format-options">
@@ -400,6 +407,172 @@
 
     const API_BASE = "https://api.laut.fm/station/";
     const params = new URLSearchParams(window.location.search);
+
+    // Sprache: Ohne lang-Parameter bleibt das bisherige deutsche Verhalten erhalten.
+    let currentLanguage = params.get("lang") === "en" ? "en" : "de";
+    const translations = {
+      "Deinen Sender starten": "Start your station",
+      "Dein laut.fm-Stationsname": "Your laut.fm station name",
+      "Cover-Anzeige": "Cover display",
+      "Welche Bilder sollen im Player erscheinen?": "Which images should appear in the player?",
+      "Nur Senderlogo": "Station logo only",
+      "Künstlerbilder und Senderlogo": "Artist images and station logo",
+      "Künstlerbild – Darstellung": "Artist image display",
+      "Quadratische Logo & Künstlerbilder <br>oder rechteckige Künstlerbilder im Originalformat.": "Square logos and artist images <br>or rectangular artist images in their original format.",
+      "Quadratisch (1:1) – Standard": "Square (1:1) – default",
+      "Automatisch (Originalformat laut.fm)": "Automatic (laut.fm original format)",
+      "Sender-Links": "Station links",
+      "Externe Sender-Website unter dem Player anzeigen": "Show external station website below the player",
+      "laut.fm-Senderseite unter dem Player anzeigen": "Show laut.fm station page below the player",
+      "Player erstellen": "Create player",
+      "Beispiel: eins": "Example: eins",
+      "Widget individuell gestalten": "Customize widget",
+      "Akzentfarbe": "Accent color",
+      "Hintergrundfarbe": "Background color",
+      "Schriftfarbe": "Text color",
+      "Farbvorschläge": "Color presets",
+      "Blau": "Blue",
+      "Türkis": "Turquoise",
+      "Lila": "Purple",
+      "Rot": "Red",
+      "Grün": "Green",
+      "Orange": "Orange",
+      "Pink": "Pink",
+      "Hell": "Light",
+      "Hintergrund transparent": "Transparent background",
+      "Die Farben werden direkt auf diesen eigenständigen Player angewendet.": "The colors are applied directly to this standalone player.",
+      "Stream, Senderinformationen und Cover werden von laut.fm bereitgestellt.": "Stream, station information and cover art are provided by laut.fm.",
+      "Live-Vorschau": "Live preview",
+      "SENDER AUSWÄHLEN": "SELECT STATION",
+      "Wähle links einen Sender …": "Choose a station on the left …",
+      "Hier erscheinen Künstler und Titel.": "Artist and track title will appear here.",
+      "▶ Sender auswählen": "▶ Select station",
+      "Stummschalten": "Mute",
+      "Lautstärke": "Volume",
+      "100 % Lautstärke": "100% volume",
+      "Zur Sender-Website": "Station website",
+      "Zur laut.fm-Senderseite": "laut.fm station page",
+      "← Einstellungen": "← Settings",
+      "Zur Sender-Website von ": "Station website for ",
+      "Zur laut.fm-Senderseite von ": "laut.fm station page for ",
+      "❚❚ Wiedergabe pausieren": "❚❚ Pause playback",
+      "▶ Wiedergabe starten": "▶ Start playback",
+      "Kein Bild verfügbar": "No image available",
+      "Kein aktueller Titel verfügbar.": "No current track available.",
+      "BEREIT ZUM STARTEN": "READY TO START",
+      "LIVE ON AIR": "LIVE ON AIR",
+      "ON AIR": "ON AIR",
+      "SENDERDATEN NICHT VERFÜGBAR": "STATION DATA UNAVAILABLE",
+      "Senderinformationen konnten nicht geladen werden. Bitte erneut versuchen.": "Station information could not be loaded. Please try again.",
+      "STREAM UNTERBROCHEN": "STREAM INTERRUPTED",
+      "Automatische Wiederverbindung nicht möglich. Bitte manuell erneut starten.": "Automatic reconnection failed. Please try starting playback manually.",
+      "VERBINDUNG VERLOREN – NEUSTART …": "CONNECTION LOST – RECONNECTING …",
+      "Wiederverbindung in ": "Reconnecting in ",
+      " Sekunden …": " seconds …",
+      "Der Stream ist noch nicht bereit. Bitte kurz warten.": "The stream is not ready yet. Please wait a moment.",
+      "START NICHT MÖGLICH": "UNABLE TO START",
+      "Wiedergabe nicht möglich. Bitte erneut versuchen.": "Playback failed. Please try again.",
+      "PAUSIERT": "PAUSED",
+      "Bitte einen gültigen laut.fm-Stationsnamen eingeben.": "Please enter a valid laut.fm station name.",
+      "▶ Sender wird geladen …": "▶ Loading station …",
+      "SENDER WIRD GELADEN": "LOADING STATION",
+      "Lade aktuellen Titel …": "Loading current track …",
+      "Lade Senderlogo …": "Loading station logo …",
+      "Sender auswählen": "Select station",
+      "laut.fm Webplayer": "laut.fm web player",
+      "Lautstärkeregelung": "Volume control",
+      "Künstlerbild oder Senderlogo": "Artist image or station logo",
+      "Prozent": "percent"
+    };
+
+    function tr(value) {
+      if (currentLanguage !== "en") return value;
+      if (Object.prototype.hasOwnProperty.call(translations, value)) return translations[value];
+      for (const [source, target] of Object.entries(translations)) {
+        if (source.endsWith(" ") && value.startsWith(source)) return target + value.slice(source.length);
+      }
+      return value;
+    }
+
+    function applyLanguage() {
+      const en = currentLanguage === "en";
+      document.documentElement.lang = currentLanguage;
+      const text = (selector, value) => {
+        const node = document.querySelector(selector);
+        if (node) node.textContent = tr(value);
+      };
+      const labelText = (selector, value) => {
+        let node = document.querySelector(selector);
+        if (!node) return;
+        if (node.tagName === "INPUT") node = node.closest("label") || node;
+        const last = node.lastChild;
+        if (last && last.nodeType === Node.TEXT_NODE) last.textContent = " " + tr(value);
+        else node.appendChild(document.createTextNode(" " + tr(value)));
+      };
+      document.getElementById("entry-screen").setAttribute("aria-label", tr("Sender auswählen"));
+      text("#entry-screen .subtitle", "Deinen Sender starten");
+      text('label[for="station-input"]', "Dein laut.fm-Stationsname");
+      text("#entry-screen fieldset:nth-of-type(2) legend", "Cover-Anzeige");
+      text("#entry-screen fieldset:nth-of-type(2) .settings-hint", "Welche Bilder sollen im Player erscheinen?");
+      labelText("#entry-screen fieldset:nth-of-type(2) label:nth-child(1)", "Nur Senderlogo");
+      labelText("#entry-screen fieldset:nth-of-type(2) label:nth-child(2)", "Künstlerbilder und Senderlogo");
+      text("#entry-screen fieldset:nth-of-type(3) legend", "Künstlerbild – Darstellung");
+      const coverHint = document.querySelector("#entry-screen fieldset:nth-of-type(3) .settings-hint");
+      if (coverHint) coverHint.innerHTML = en ? translations["Quadratische Logo & Künstlerbilder <br>oder rechteckige Künstlerbilder im Originalformat."] : "Quadratische Logo & Künstlerbilder <br>oder rechteckige Künstlerbilder im Originalformat.";
+      labelText("#entry-screen fieldset:nth-of-type(3) label:nth-child(1)", "Quadratisch (1:1) – Standard");
+      labelText("#entry-screen fieldset:nth-of-type(3) label:nth-child(2)", "Automatisch (Originalformat laut.fm)");
+      text("#entry-screen fieldset:nth-of-type(4) legend", "Sender-Links");
+      labelText("#show-website", "Externe Sender-Website unter dem Player anzeigen");
+      labelText("#show-lautfm-page", "laut.fm-Senderseite unter dem Player anzeigen");
+      text(".entry-button", "Player erstellen");
+      text("#entry-message", "Beispiel: eins");
+      text("#color-settings h2", "Widget individuell gestalten");
+      text('label[for="accent-picker"]', "Akzentfarbe");
+      text('label[for="bg-picker"]', "Hintergrundfarbe");
+      text('label[for="text-picker"]', "Schriftfarbe");
+      labelText(".transparent-option", "Hintergrund transparent");
+      const notes = document.querySelectorAll(".generator-note");
+      if (notes[0]) notes[0].textContent = tr("Die Farben werden direkt auf diesen eigenständigen Player angewendet.");
+      if (notes[1]) notes[1].textContent = tr("Stream, Senderinformationen und Cover werden von laut.fm bereitgestellt.");
+      text(".preview-heading", "Live-Vorschau");
+      if (!document.querySelector("#cover img")) text("#cover", "Wähle links einen Sender …");
+      text("#song", "Hier erscheinen Künstler und Titel.");
+      text("#play-button", "▶ Sender auswählen");
+      const volume = document.querySelector(".volume-control");
+      if (volume) volume.setAttribute("aria-label", tr("Lautstärkeregelung"));
+      const slider = document.getElementById("volume-slider");
+      if (slider) slider.setAttribute("aria-label", tr("Lautstärke"));
+      const mute = document.getElementById("volume-mute");
+      if (mute) { mute.setAttribute("aria-label", tr("Stummschalten")); mute.title = tr("Stummschalten"); }
+      const max = document.getElementById("volume-max");
+      if (max) { max.setAttribute("aria-label", tr("Lautstärke auf 100 Prozent")); max.title = tr("100 % Lautstärke"); }
+      text("#station-website-label", "Zur Sender-Website");
+      text("#station-lautfm-page-label", "Zur laut.fm-Senderseite");
+      text("#return-settings", "← Einstellungen");
+      const langLegend = document.getElementById("language-legend");
+      if (langLegend) langLegend.textContent = "Sprache / Language";
+      document.querySelectorAll('input[name="language"]').forEach(input => input.checked = input.value === currentLanguage);
+      if (currentStation) {
+        setStatus(audio.paused ? (playbackStarted ? "PAUSIERT" : "BEREIT ZUM STARTEN") : "LIVE ON AIR", !audio.paused);
+        updatePlayButton();
+        if (currentSong || currentArtist) updateSongInfo(currentSong, currentArtist, currentArtistImage, currentArtistThumb);
+        updateStationWebsite();
+      }
+    }
+
+    document.querySelectorAll('input[name="language"]').forEach(input => {
+      input.addEventListener("change", () => {
+        if (!input.checked) return;
+        currentLanguage = input.value;
+        const url = new URL(window.location.href);
+        if (currentLanguage === "de") url.searchParams.delete("lang");
+        else url.searchParams.set("lang", "en");
+        params.set("lang", currentLanguage);
+        if (currentLanguage === "de") params.delete("lang");
+        window.history.replaceState({}, "", url.toString());
+        applyLanguage();
+      });
+    });
 
     function isHexColor(value) {
       return /^#[0-9a-f]{6}$/i.test(String(value || ""));
@@ -610,6 +783,7 @@
     const stationLautfmPageLink = document.getElementById("station-lautfm-page");
     const stationLautfmPageLabel = document.getElementById("station-lautfm-page-label");
 
+    document.querySelectorAll('input[name="language"]').forEach(input => input.checked = input.value === currentLanguage);
     applyPlayerTheme();
     setupColorGenerator();
     let currentStation = "";
@@ -620,6 +794,7 @@
     let currentArtist = "";
     let currentArtistImage = "";
     let currentArtistThumb = "";
+    applyLanguage();
 
     function updateStationWebsite() {
       const officialName = stationInfo?.display_name || prettyStationName(currentStation);
@@ -646,7 +821,7 @@
         stationWebsiteLink.removeAttribute("href");
       } else {
         stationWebsiteLink.href = websiteUrl;
-        stationWebsiteLabel.textContent = "Zur Sender-Website von " + officialName;
+        stationWebsiteLabel.textContent = tr("Zur Sender-Website von ") + officialName;
         stationWebsiteLink.hidden = false;
       }
 
@@ -664,7 +839,7 @@
         stationLautfmPageLink.removeAttribute("href");
       } else {
         stationLautfmPageLink.href = lautfmPageUrl;
-        stationLautfmPageLabel.textContent = "Zur laut.fm-Senderseite von " + officialName;
+        stationLautfmPageLabel.textContent = tr("Zur laut.fm-Senderseite von ") + officialName;
         stationLautfmPageLink.hidden = false;
       }
     }
@@ -775,7 +950,7 @@
     }
 
     function setStatus(text, isLive = false) {
-      statusBadge.textContent = text;
+      statusBadge.textContent = tr(text);
       statusBadge.classList.toggle("live", isLive);
     }
 
@@ -848,14 +1023,14 @@
 
     function updatePlayButton() {
       const playing = !audio.paused;
-      playButton.textContent = playing ? "❚❚ Wiedergabe pausieren" : "▶ Wiedergabe starten";
+      playButton.textContent = tr(playing ? "❚❚ Wiedergabe pausieren" : "▶ Wiedergabe starten");
       playButton.classList.toggle("playing", playing);
     }
 
     function showCover(url, requestId = coverRequestId, fallbackToArtist = false) {
       if (!url) return showStationLogo(requestId);
       const image = new Image();
-      image.alt = "Künstlerbild oder Senderlogo";
+      image.alt = tr("Künstlerbild oder Senderlogo");
       image.onload = () => {
         if (requestId !== coverRequestId) return;
         coverElement.replaceChildren(image);
@@ -884,7 +1059,7 @@
     function showStationLogo(requestId = coverRequestId) {
       if (requestId !== coverRequestId) return;
       if (!stationLogo) {
-        coverElement.textContent = "Kein Bild verfügbar";
+        coverElement.textContent = tr("Kein Bild verfügbar");
         return;
       }
       showCover(stationLogo, requestId);
@@ -901,7 +1076,7 @@
 
       songElement.replaceChildren();
       const titleNode = document.createElement("strong");
-      titleNode.textContent = currentSong || "Kein aktueller Titel verfügbar.";
+      titleNode.textContent = currentSong || tr("Kein aktueller Titel verfügbar.");
       songElement.appendChild(titleNode);
       if (currentArtist) {
         const artistNode = document.createElement("span");
@@ -996,7 +1171,7 @@
         updateStationFavicon();
         const officialName = data.display_name || prettyStationName(currentStation);
         stationTitle.textContent = officialName;
-        document.title = officialName + " | Webplayer";
+        document.title = officialName + (currentLanguage === "en" ? " | Web Player" : " | Webplayer");
         if (!currentSong) showStationLogo();
         initMediaSession();
         updateMediaMetadata(preferredFallbackArtwork());
@@ -1005,7 +1180,7 @@
         console.warn("Stationsinformationen konnten nicht geladen werden:", error);
         if (stationAtRequest === currentStation && generationAtRequest === stationGeneration) {
           setStatus("SENDERDATEN NICHT VERFÜGBAR");
-          messageElement.textContent = "Senderinformationen konnten nicht geladen werden. Bitte erneut versuchen.";
+          messageElement.textContent = tr("Senderinformationen konnten nicht geladen werden. Bitte erneut versuchen.");
         }
       }
     }
@@ -1060,13 +1235,13 @@
       stopProgressWatchdog();
       if (reconnectAttempt >= RECONNECT_DELAYS.length) {
         setStatus("STREAM UNTERBROCHEN");
-        messageElement.textContent = "Automatische Wiederverbindung nicht möglich. Bitte manuell erneut starten.";
+        messageElement.textContent = tr("Automatische Wiederverbindung nicht möglich. Bitte manuell erneut starten.");
         if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
         return;
       }
       const delay = RECONNECT_DELAYS[reconnectAttempt++];
       setStatus("VERBINDUNG VERLOREN – NEUSTART …");
-      messageElement.textContent = "Wiederverbindung in " + Math.round(delay / 1000) + " Sekunden …";
+      messageElement.textContent = tr("Wiederverbindung in ") + Math.round(delay / 1000) + tr(" Sekunden …");
       reconnectTimer = setTimeout(async () => {
         reconnectTimer = null;
         if (userPaused || !streamUrl) return;
@@ -1083,7 +1258,7 @@
 
     async function startPlayback(isAutoStart = false) {
       if (!streamUrl) {
-        messageElement.textContent = "Der Stream ist noch nicht bereit. Bitte kurz warten.";
+        messageElement.textContent = tr("Der Stream ist noch nicht bereit. Bitte kurz warten.");
         return;
       }
       userPaused = false;
@@ -1104,7 +1279,7 @@
           messageElement.textContent = "";
         } else {
           setStatus("START NICHT MÖGLICH");
-          messageElement.textContent = "Wiedergabe nicht möglich. Bitte erneut versuchen.";
+          messageElement.textContent = tr("Wiedergabe nicht möglich. Bitte erneut versuchen.");
         }
         if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
       }
@@ -1126,7 +1301,7 @@
     async function openStation(rawName, autoStart = false, updateAddress = true) {
       const station = normalizeStation(rawName);
       if (!validStation(station)) {
-        entryMessage.textContent = "Bitte einen gültigen laut.fm-Stationsnamen eingeben.";
+        entryMessage.textContent = tr("Bitte einen gültigen laut.fm-Stationsnamen eingeben.");
         stationInput.focus();
         return;
       }
@@ -1161,14 +1336,14 @@
       userPaused = true;
       playbackStarted = false;
       stationTitle.textContent = prettyStationName(station);
-      document.title = prettyStationName(station) + " | Webplayer";
+      document.title = prettyStationName(station) + (currentLanguage === "en" ? " | Web Player" : " | Webplayer");
       stationInput.value = station;
       playerScreen.hidden = false;
       playButton.disabled = true;
-      playButton.textContent = "▶ Sender wird geladen …";
+      playButton.textContent = tr("▶ Sender wird geladen …");
       setStatus("SENDER WIRD GELADEN");
-      songElement.textContent = "Lade aktuellen Titel …";
-      coverElement.textContent = "Lade Senderlogo …";
+      songElement.textContent = tr("Lade aktuellen Titel …");
+      coverElement.textContent = tr("Lade Senderlogo …");
       messageElement.textContent = "";
       updatePlayButton();
 
@@ -1182,7 +1357,7 @@
       if (station !== currentStation) return;
       if (streamUrl) {
         playButton.disabled = false;
-        playButton.textContent = "▶ Wiedergabe starten";
+        playButton.textContent = tr("▶ Wiedergabe starten");
         if (autoStart) await startPlayback(true);
       }
       if (stationTimer !== null) clearInterval(stationTimer);
@@ -1210,7 +1385,7 @@
 
       const selectedStation = normalizeStation(stationInput.value);
       if (!validStation(selectedStation)) {
-        entryMessage.textContent = "Bitte einen gültigen laut.fm-Stationsnamen eingeben.";
+        entryMessage.textContent = tr("Bitte einen gültigen laut.fm-Stationsnamen eingeben.");
         stationInput.focus();
         return;
       }
@@ -1221,6 +1396,7 @@
       playerUrl.search = "";
       playerUrl.hash = "";
       playerUrl.searchParams.set("station", selectedStation);
+      if (currentLanguage === "en") playerUrl.searchParams.set("lang", "en");
 
       const selectedImageMode = document.querySelector('input[name="image-mode"]:checked')?.value || "artist";
       if (selectedImageMode === "logo") playerUrl.searchParams.set("images", "logo");
